@@ -1,0 +1,85 @@
+<div class="settings">
+  <h1 class="settings__title">Paramètres</h1>
+
+  <div class="settings__sections">
+
+    <section class="settings__section">
+      <h2 class="settings__section-title">Compte</h2>
+      <div class="settings__links">
+        <a class="settings__link" routerLink="/profile/edit">
+          <span>Modifier le profil</span>
+          <span class="settings__link-arrow">›</span>
+        </a>
+        <a class="settings__link" routerLink="/profile/edit">
+          <span>Changer le mot de passe</span>
+          <span class="settings__link-arrow">›</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="settings__section">
+      <h2 class="settings__section-title">Sécurité — Schéma de connexion</h2>
+
+      @if (patternStep() === 'idle') {
+        <div class="settings__links">
+          <button class="settings__link settings__link--btn" (click)="startSetPattern()">
+            <span>Définir / modifier le schéma</span>
+            <span class="settings__link-arrow">›</span>
+          </button>
+        </div>
+      }
+
+      @if (patternStep() === 'success') {
+        <p class="settings__pattern-msg settings__pattern-msg--ok">
+          Schéma enregistré avec succès !
+        </p>
+      }
+
+      @if (patternStep() === 'draw1') {
+        <div class="settings__pattern-setup">
+          <p class="settings__pattern-label">Dessinez votre schéma (au moins 4 points)</p>
+          <app-pattern-lock [size]="240" (patternComplete)="onDraw1($event)" />
+          <button class="settings__pattern-cancel" (click)="cancelPattern()">Annuler</button>
+        </div>
+      }
+
+      @if (patternStep() === 'draw2') {
+        <div class="settings__pattern-setup">
+          <p class="settings__pattern-label">Confirmez votre schéma</p>
+          <app-pattern-lock [size]="240" [showError]="patternError()" (patternComplete)="onDraw2($event)" />
+          @if (patternError()) {
+            <p class="settings__pattern-msg settings__pattern-msg--err">Les schémas ne correspondent pas</p>
+          }
+          <button class="settings__pattern-cancel" (click)="cancelPattern()">Annuler</button>
+        </div>
+      }
+    </section>
+
+    <section class="settings__section">
+      <h2 class="settings__section-title">À propos</h2>
+      <div class="settings__links">
+        <div class="settings__item">
+          <span>Version</span>
+          <span class="settings__item-value">1.0.0</span>
+        </div>
+        <div class="settings__item">
+          <span>Compte créé le</span>
+          <span class="settings__item-value">
+            {{ auth.currentUser()?.createdAtUser | date:'dd/MM/yyyy' }}
+          </span>
+        </div>
+      </div>
+    </section>
+
+    @if (auth.isAdmin()) {
+      <section class="settings__section settings__section--admin">
+        <h2 class="settings__section-title">Administration</h2>
+        <a class="settings__link settings__link--admin" routerLink="/admin">
+          <span>Panneau d'administration</span>
+          <span class="settings__link-arrow">›</span>
+        </a>
+      </section>
+    }
+
+  </div>
+</div>

@@ -1,0 +1,214 @@
+<div class="profile">
+
+  <!-- ── Header ────────────────────────────────────────────────── -->
+  <header class="profile__header">
+    <div class="profile__identity">
+      <div class="profile__avatar">
+        <div class="profile__avatar-placeholder">
+          <span>{{ profile()?.usernameUser?.charAt(0)?.toUpperCase() || '?' }}</span>
+        </div>
+      </div>
+      <div class="profile__info">
+        <span class="profile__username">{{ profile()?.usernameUser || '...' }}</span>
+        @if (isOwnProfile()) {
+          <a class="profile__btn profile__btn--secondary" routerLink="/profile/edit">
+            Modifier profil
+          </a>
+        }
+      </div>
+    </div>
+
+    @if (stats()) {
+      <div class="profile__stats">
+        <div class="profile__stat">
+          <span class="profile__stat-value">{{ stats()!.watchedMoviesCount }}</span>
+          <span class="profile__stat-label">Films vus</span>
+        </div>
+        <div class="profile__stat">
+          <span class="profile__stat-value">{{ (stats()!.totalWatchTimeMinutes / 60) | number:'1.0-0' }}</span>
+          <span class="profile__stat-label">Heures</span>
+        </div>
+      </div>
+    }
+  </header>
+
+  <!-- ── Tabs ───────────────────────────────────────────────────── -->
+  <nav class="profile__tabs">
+    @for (tab of tabs; track tab.key; let last = $last) {
+      <button class="profile__tab"
+              [class.profile__tab--active]="activeTab() === tab.key"
+              (click)="setTab(tab.key)">
+        {{ tab.label }}
+      </button>
+      @if (!last) {
+        <span class="profile__tab-sep">|</span>
+      }
+    }
+  </nav>
+
+  <!-- ── Content ────────────────────────────────────────────────── -->
+  <main class="profile__content">
+
+    <!-- Tab: Profil ──────────────────────────────────────────────── -->
+    @if (activeTab() === 'profil') {
+      <section class="profile__section">
+        <h2 class="profile__section-title">Films favoris</h2>
+        <div class="profile__grid profile__grid--favorites">
+          @for (movie of (profile()?.favoriteMovies || []); track movie.idMovie) {
+            <a [routerLink]="['/movies', movie.idMovie]" class="profile__fav-card">
+              @if (movie.posterPathMovie) {
+                <img [src]="'https://image.tmdb.org/t/p/w200' + movie.posterPathMovie"
+                     [alt]="movie.titleMovie" />
+              } @else {
+                <div class="profile__fav-placeholder">{{ movie.titleMovie }}</div>
+              }
+            </a>
+          }
+          @if (!profile()?.favoriteMovies?.length) {
+            @for (p of placeholders4; track p) {
+              <div class="profile__fav-card profile__fav-card--empty">
+                <span>Film favori</span>
+              </div>
+            }
+          }
+        </div>
+      </section>
+
+      @if (stats()?.favoriteGenres?.length) {
+        <section class="profile__section">
+          <h2 class="profile__section-title">Genres préférés</h2>
+          <div class="profile__genres">
+            @for (g of stats()!.favoriteGenres.slice(0, 5); track g.nameGenre) {
+              <span class="profile__genre-chip">{{ g.nameGenre }}</span>
+            }
+          </div>
+        </section>
+      }
+    }
+
+    <!-- Tab: Activité ────────────────────────────────────────────── -->
+    @if (activeTab() === 'activite') {
+      @if (!isOwnProfile()) {
+        <p class="profile__empty">Activité non disponible pour ce profil.</p>
+      } @else if (activities().length === 0) {
+        <p class="profile__empty">Aucune activité récente.</p>
+      } @else {
+        <div class="profile__activity-list">
+          @for (a of activities(); track a.idActivity) {
+            <div class="activity-item">
+              <span class="activity-item__user">{{ a.usernameUser }}</span>
+              <span class="activity-item__verb">{{ activityLabel(a.typeActivity) }}</span>
+              <a class="activity-item__movie" [routerLink]="['/movies', a.movie.idMovie]">
+                {{ a.movie.titleMovie }}
+              </a>
+              <span class="activity-item__date">{{ a.createdAtActivity | date:'dd/MM/yyyy HH:mm' }}</span>
+            </div>
+          }
+        </div>
+      }
+    }
+
+    <!-- Tab: Films ───────────────────────────────────────────────── -->
+    @if (activeTab() === 'films') {
+      @if (!isOwnProfile()) {
+        <p class="profile__empty">Films vus non disponibles.</p>
+      } @else {
+        <div class="profile__films-header">
+          <span class="profile__films-label">Films vus</span>
+        </div>
+        <div class="profile__watched-grid">
+          @for (entry of watchedMovies(); track entry.idMovie) {
+            <app-watched-movie-card [entry]="entry" />
+          }
+          @if (watchedMovies().length === 0) {
+            @for (p of placeholders18; track p) {
+              <app-watched-movie-card />
+            }
+          }
+        </div>
+        <app-pagination [currentPage]="filmsPage()" [totalPages]="filmsTotalPages()"
+                        (pageChange)="onFilmsPageChange($event)" />
+      }
+    }
+
+    <!-- Tab: Reviews ─────────────────────────────────────────────── -->
+    @if (activeTab() === 'reviews') {
+      <p class="profile__empty">Retrouvez les reviews sur les fiches films.</p>
+    }
+
+    <!-- Tab: Watchlist ───────────────────────────────────────────── -->
+    @if (activeTab() === 'watchlist') {
+      @if (!isOwnProfile()) {
+        <p class="profile__empty">Watchlist privée.</p>
+      } @else {
+        <div class="profile__grid">
+          @for (movie of watchlistMovies(); track movie.idMovie) {
+            <app-movie-card [movie]="movie" />
+          }
+          @if (watchlistMovies().length === 0) {
+            <p class="profile__empty">Votre watchlist est vide.</p>
+          }
+        </div>
+        <app-pagination [currentPage]="watchlistPage()" [totalPages]="watchlistTotalPages()"
+                        (pageChange)="onWatchlistPageChange($event)" />
+      }
+    }
+
+    <!-- Tab: Listes ─────────────────────────────────────────────── -->
+    @if (activeTab() === 'listes') {
+      @if (openList()) {
+        <div class="profile__list-detail">
+          <button class="profile__back-btn" (click)="closeList()">← Retour</button>
+          <h2 class="profile__section-title">{{ openList()!.nameList }}</h2>
+          <div class="profile__grid">
+            @for (movie of openList()!.movies; track movie.idMovie) {
+              <app-movie-card [movie]="movie" />
+            }
+            @if (!openList()!.movies.length) {
+              <p class="profile__empty">Cette liste est vide.</p>
+            }
+          </div>
+        </div>
+      } @else {
+        @if (isOwnProfile()) {
+          <div class="profile__list-header">
+            @if (createListMode()) {
+              <div class="profile__new-list-form">
+                <input class="profile__new-list-input" type="text"
+                       placeholder="Nom de la liste" [formControl]="newListName"
+                       (keyup.enter)="createList()" />
+                <button class="profile__btn profile__btn--accent" (click)="createList()">Créer</button>
+                <button class="profile__btn profile__btn--secondary" (click)="createListMode.set(false)">Annuler</button>
+              </div>
+            } @else {
+              <button class="profile__btn profile__btn--accent" (click)="createListMode.set(true)">
+                + Nouvelle liste
+              </button>
+            }
+          </div>
+        }
+        <div class="profile__lists-grid">
+          @for (list of userLists(); track list.idList) {
+            <div class="profile__list-card" (click)="openListDetail(list.idList)">
+              <span class="profile__list-name">{{ list.nameList }}</span>
+              <span class="profile__list-count">{{ list.movieCount }} film{{ list.movieCount > 1 ? 's' : '' }}</span>
+              @if (isOwnProfile()) {
+                <button class="profile__list-delete" (click)="$event.stopPropagation(); deleteList(list.idList)"
+                        aria-label="Supprimer">×</button>
+              }
+            </div>
+          }
+          @if (!userLists().length) {
+            <p class="profile__empty">Aucune liste personnalisée.</p>
+          }
+        </div>
+      }
+    }
+
+    <!-- Tab: Social ─────────────────────────────────────────────── -->
+    @if (activeTab() === 'social') {
+      <p class="profile__empty">Fonctionnalité sociale à venir.</p>
+    }
+
+  </main>
+</div>

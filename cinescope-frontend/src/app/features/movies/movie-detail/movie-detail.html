@@ -1,0 +1,162 @@
+<div class="movie-detail">
+
+  @if (loading()) {
+    <div class="movie-detail__loading">Chargement...</div>
+  } @else if (!movie()) {
+    <div class="movie-detail__loading">Film introuvable.</div>
+  } @else {
+
+  <!-- ── Movie info ──────────────────────────────────────────────── -->
+  <section class="movie-detail__info">
+    <div class="movie-detail__poster">
+      @if (posterUrl) {
+        <img [src]="posterUrl" [alt]="movie()!.titleMovie" />
+      } @else {
+        <div class="movie-detail__poster-placeholder">
+          <span>{{ movie()!.titleMovie }}</span>
+        </div>
+      }
+    </div>
+
+    <div class="movie-detail__meta">
+      <div class="movie-detail__meta-top">
+        <h1 class="movie-detail__title">{{ movie()!.titleMovie }}</h1>
+        @if (movie()!.releaseDateMovie) {
+          <span class="movie-detail__year">{{ movie()!.releaseDateMovie | date:'yyyy' }}</span>
+        }
+        @if (movie()!.runtimeMovie) {
+          <span class="movie-detail__runtime">{{ formatRuntime(movie()!.runtimeMovie) }}</span>
+        }
+      </div>
+
+      @if (movie()!.directors.length) {
+        <div class="movie-detail__directors">
+          Réalisé par :
+          @for (d of movie()!.directors; track d.idPerson; let last = $last) {
+            <span>{{ d.namePerson }}{{ !last ? ', ' : '' }}</span>
+          }
+        </div>
+      }
+
+      @if (movie()!.genres.length) {
+        <div class="movie-detail__genres">
+          @for (g of movie()!.genres; track g.idGenre) {
+            <span class="movie-detail__genre-chip">{{ g.nameGenre }}</span>
+          }
+        </div>
+      }
+
+      @if (movie()!.overviewMovie) {
+        <p class="movie-detail__synopsis">{{ movie()!.overviewMovie }}</p>
+      }
+
+      <div class="movie-detail__community">
+        @if (movie()!.averageRatingMovie) {
+          <span>★ {{ movie()!.averageRatingMovie | number:'1.1-1' }} /5</span>
+        }
+        @if (movie()!.voteCountMovie) {
+          <span>{{ movie()!.voteCountMovie }} votes</span>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Interactions ──────────────────────────────────────────── -->
+  <section class="movie-detail__interactions">
+    <div class="movie-detail__actions">
+      <button class="movie-detail__action-btn"
+              [class.movie-detail__action-btn--active]="isWatched()"
+              (click)="toggleWatched()">
+        <mat-icon>{{ isWatched() ? 'visibility' : 'visibility_off' }}</mat-icon>
+        <span>{{ isWatched() ? 'Vu' : 'Marquer vu' }}</span>
+      </button>
+
+      <button class="movie-detail__action-btn"
+              [class.movie-detail__action-btn--active]="inWatchlist()"
+              (click)="toggleWatchlist()">
+        <mat-icon>{{ inWatchlist() ? 'bookmark' : 'bookmark_border' }}</mat-icon>
+        <span>{{ inWatchlist() ? 'Watchlist' : 'Ajouter' }}</span>
+      </button>
+
+      <button class="movie-detail__action-btn"
+              [class.movie-detail__action-btn--active]="inFavorites()"
+              (click)="toggleFavorite()">
+        <mat-icon>{{ inFavorites() ? 'favorite' : 'favorite_border' }}</mat-icon>
+        <span>{{ inFavorites() ? 'Favori' : 'Favoris' }}</span>
+      </button>
+    </div>
+
+    <div class="movie-detail__rating-area">
+      <span class="movie-detail__rating-label">Votre note :</span>
+      <div class="movie-detail__stars">
+        @for (star of stars; track star) {
+          <button class="movie-detail__star"
+                  [class.movie-detail__star--filled]="star <= userRating()"
+                  (click)="setRating(star)"
+                  [attr.aria-label]="star + ' étoile(s)'">★</button>
+        }
+      </div>
+    </div>
+
+    <div class="movie-detail__review-area">
+      <textarea class="movie-detail__review-input"
+                [formControl]="reviewContent"
+                placeholder="Votre review (optionnel)"
+                rows="4"></textarea>
+      <button class="movie-detail__submit-review" (click)="submitReview()">
+        {{ userReviewId() ? 'Modifier la review' : 'Publier la review' }}
+      </button>
+    </div>
+
+    @if (actionMsg()) {
+      <p class="movie-detail__action-msg">{{ actionMsg() }}</p>
+    }
+  </section>
+
+  <!-- ── Cast ──────────────────────────────────────────────────── -->
+  @if (movie()!.cast.length) {
+    <section class="movie-detail__cast">
+      <h2 class="movie-detail__section-title">Casting</h2>
+      <div class="movie-detail__cast-list">
+        @for (person of movie()!.cast.slice(0, 10); track person.idPerson) {
+          <div class="movie-detail__cast-member">
+            <div class="movie-detail__cast-avatar">
+              @if (person.profilePathPerson) {
+                <img [src]="'https://image.tmdb.org/t/p/w92' + person.profilePathPerson"
+                     [alt]="person.namePerson" />
+              } @else {
+                <span>{{ person.namePerson.charAt(0) }}</span>
+              }
+            </div>
+            <span class="movie-detail__cast-name">{{ person.namePerson }}</span>
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+  <!-- ── Reviews ────────────────────────────────────────────────── -->
+  @if (reviews().length) {
+    <section class="movie-detail__reviews">
+      <h2 class="movie-detail__section-title">Reviews</h2>
+      @for (review of reviews(); track review.idReview) {
+        <article class="review-card">
+          <div class="review-card__header">
+            <span class="review-card__user">{{ review.usernameUser }}</span>
+            <div class="review-card__stars">
+              @for (s of stars; track s) {
+                <span [class.filled]="s <= review.ratingReview">★</span>
+              }
+            </div>
+            <span class="review-card__date">{{ review.createdAtReview | date:'dd/MM/yyyy' }}</span>
+          </div>
+          @if (review.contentReview) {
+            <p class="review-card__text">{{ review.contentReview }}</p>
+          }
+        </article>
+      }
+    </section>
+  }
+
+  }
+</div>

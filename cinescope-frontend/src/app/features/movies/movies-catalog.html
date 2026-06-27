@@ -1,0 +1,86 @@
+<div class="movies-catalog">
+  <div class="movies-catalog__subheader">
+    <span class="movies-catalog__label">Films</span>
+    <div class="movies-catalog__search-row">
+      <input class="movies-catalog__search" type="text"
+             placeholder="Rechercher un film..."
+             [formControl]="searchControl" />
+      <button class="movies-catalog__filters-btn"
+              [class.movies-catalog__filters-btn--active]="showFilters()"
+              (click)="toggleFilters()">
+        Filtres {{ showFilters() ? '▲' : '▼' }}
+      </button>
+    </div>
+  </div>
+
+  @if (showFilters()) {
+    <div class="movies-catalog__filters">
+
+      <!-- Tri -->
+      <div class="movies-catalog__filter-field">
+        <label>Trier par</label>
+        <select class="movies-catalog__filter-select" [formControl]="sortControl" (change)="applyFilters()">
+          @for (opt of sortOptions; track opt.value) {
+            <option [value]="opt.value">{{ opt.label }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Année -->
+      <div class="movies-catalog__filter-field">
+        <label>Année</label>
+        <input type="number" class="movies-catalog__filter-input"
+               placeholder="Ex : 2023" [formControl]="yearControl" />
+      </div>
+
+      <div class="movies-catalog__filter-actions">
+        <button class="movies-catalog__apply-btn" (click)="applyFilters()">Appliquer</button>
+        <button class="movies-catalog__reset-btn" (click)="resetFilters()">Réinitialiser</button>
+      </div>
+    </div>
+
+    <!-- Genres -->
+    @if (genres().length > 0) {
+      <div class="movies-catalog__genres">
+        <button class="movies-catalog__genre-chip"
+                [class.movies-catalog__genre-chip--active]="selectedGenreId() === null"
+                (click)="selectGenre(null)">
+          Tous
+        </button>
+        @for (genre of genres(); track genre.idGenre) {
+          <button class="movies-catalog__genre-chip"
+                  [class.movies-catalog__genre-chip--active]="selectedGenreId() === genre.idGenre"
+                  (click)="selectGenre(genre.idGenre)">
+            {{ genre.nameGenre }}
+          </button>
+        }
+      </div>
+    }
+  }
+
+  <div class="movies-catalog__grid">
+    @if (loading()) {
+      @for (p of placeholders; track p) {
+        <app-movie-card />
+      }
+    } @else if (loadError()) {
+      <div class="movies-catalog__service-error">
+        <span class="movies-catalog__service-error-icon">⚠</span>
+        <p>Le service est temporairement indisponible. Veuillez réessayer dans quelques instants.</p>
+        <button class="movies-catalog__retry-btn" (click)="loadMovies()">Réessayer</button>
+      </div>
+    } @else {
+      @for (movie of movies(); track movie.idMovie) {
+        <app-movie-card [movie]="movie" />
+      }
+      @if (movies().length === 0) {
+        <p class="movies-catalog__empty">Aucun film trouvé.</p>
+      }
+    }
+  </div>
+
+  <app-pagination
+    [currentPage]="page()"
+    [totalPages]="totalPages()"
+    (pageChange)="onPageChange($event)" />
+</div>

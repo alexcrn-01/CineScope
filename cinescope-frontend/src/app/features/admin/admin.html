@@ -1,0 +1,175 @@
+<div class="admin">
+  <h1 class="admin__title">Administration</h1>
+
+  @if (actionMsg()) {
+    <div class="admin__action-msg">{{ actionMsg() }}</div>
+  }
+
+  <nav class="admin__tabs">
+    <button class="admin__tab" [class.admin__tab--active]="activeTab() === 'users'"
+            (click)="activeTab.set('users')">
+      Utilisateurs
+    </button>
+    <button class="admin__tab" [class.admin__tab--active]="activeTab() === 'reports'"
+            (click)="activeTab.set('reports')">
+      Signalements ({{ reports().length }})
+    </button>
+    <button class="admin__tab" [class.admin__tab--active]="activeTab() === 'import'"
+            (click)="activeTab.set('import')">
+      Import TMDB
+    </button>
+  </nav>
+
+  <!-- Users tab -->
+  @if (activeTab() === 'users') {
+    <div class="admin__section">
+      <table class="admin__table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Pseudo</th>
+            <th>Email</th>
+            <th>Rôle</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of users(); track user.idUser) {
+            <tr [class.admin__row--blocked]="!user.enabledUser">
+              <td>{{ user.idUser }}</td>
+              <td>{{ user.usernameUser }}</td>
+              <td>{{ user.emailUser }}</td>
+              <td>
+                <select class="admin__select"
+                        [value]="user.roleUser"
+                        (change)="updateRole(user, $any($event.target).value)">
+                  <option value="USER">USER</option>
+                  <option value="ADMIN">ADMIN</option>
+                </select>
+              </td>
+              <td>
+                <span class="admin__badge" [class.admin__badge--blocked]="!user.enabledUser">
+                  {{ user.enabledUser ? 'Actif' : 'Bloqué' }}
+                </span>
+              </td>
+              <td>
+                <button class="admin__btn"
+                        [class.admin__btn--danger]="user.enabledUser"
+                        [class.admin__btn--success]="!user.enabledUser"
+                        (click)="blockUser(user)">
+                  {{ user.enabledUser ? 'Bloquer' : 'Débloquer' }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <app-pagination [currentPage]="usersPage()" [totalPages]="usersTotalPages()"
+                      (pageChange)="onUsersPageChange($event)" />
+    </div>
+  }
+
+  <!-- Reports tab -->
+  @if (activeTab() === 'reports') {
+    <div class="admin__section">
+      @if (!reports().length) {
+        <p class="admin__empty">Aucun signalement en attente.</p>
+      } @else {
+        @for (report of reports(); track report.idReview + '-' + report.idReporter) {
+          <div class="admin__report-card">
+            <div class="admin__report-header">
+              <span class="admin__report-label">Review #{{ report.idReview }}</span>
+              <span class="admin__report-movie">{{ report.titleMovie }}</span>
+              <span class="admin__report-meta">Signalé par <strong>{{ report.usernameReporter }}</strong></span>
+            </div>
+
+            @if (report.reasonReviewReport) {
+              <p class="admin__report-reason">« {{ report.reasonReviewReport }} »</p>
+            }
+
+            <div class="admin__report-review">
+              <span class="admin__report-author">{{ report.usernameReviewAuthor }}</span>
+              @for (s of [1,2,3,4,5]; track s) {
+                <span [class.admin__star--filled]="s <= report.ratingReview">★</span>
+              }
+              @if (report.contentReview) {
+                <p class="admin__report-text">{{ report.contentReview }}</p>
+              }
+            </div>
+
+            <button class="admin__btn admin__btn--dismiss" (click)="dismissReport(report)">
+              Ignorer le signalement
+            </button>
+          </div>
+        }
+
+        <app-pagination [currentPage]="reportsPage()" [totalPages]="reportsTotalPages()"
+                        (pageChange)="onReportsPageChange($event)" />
+      }
+    </div>
+  }
+
+  <!-- Import TMDB tab -->
+  @if (activeTab() === 'import') {
+    <div class="admin__section">
+      <div class="admin__import-box">
+        <p class="admin__import-desc">
+          Importe les films depuis l'API TMDB et les enregistre en base de données.
+          Chaque liste peut contenir jusqu'à <strong>200 films</strong> (10 pages × 20).
+        </p>
+
+        <div class="admin__import-pages">
+          <label>Nombre de pages par liste :</label>
+          <input type="number" class="admin__import-input"
+                 [value]="importPages()"
+                 (change)="importPages.set(+$any($event.target).value)"
+                 min="1" max="10" />
+          <span class="admin__import-hint">max 10 (= 200 films)</span>
+        </div>
+
+        <div class="admin__import-lists">
+          @for (list of tmdbLists; track list.key) {
+            <div class="admin__import-row">
+              <span class="admin__import-list-name">{{ list.label }}</span>
+              <button class="admin__btn admin__btn--import"
+                      [disabled]="importing()"
+                      (click)="importList(list.key)">
+                @if (importingList() === list.key) {
+                  <span class="admin__spinner">⏳</span> Import en cours...
+                } @else {
+                  Importer
+                }
+              </button>
+            </div>
+          }
+        </div>
+
+        <button class="admin__btn admin__btn--import-all"
+                [disabled]="importing()"
+                (click)="importAll()">
+          @if (importing()) {
+            ⏳ Import en cours ({{ importingList() }})...
+          } @else {
+            Tout importer (4 listes)
+          }
+        </button>
+
+        @if (importLog().length) {
+          <div class="admin__import-log">
+            <h3 class="admin__import-log-title">Résultats</h3>
+            @for (res of importLog(); track res.list) {
+              <div class="admin__import-result">
+                <strong>{{ res.list }}</strong> —
+                {{ res.moviesCreated }} créés,
+                {{ res.moviesUpdated }} mis à jour,
+                {{ res.genresSynced }} genres
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

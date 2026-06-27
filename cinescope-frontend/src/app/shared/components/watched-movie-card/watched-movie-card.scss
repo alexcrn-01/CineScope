@@ -1,0 +1,36 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: unset;
+}
+
+.watched-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  app-movie-card {
+    width: 100%;
+    min-width: unset;
+  }
+
+  &__stars {
+    display: flex;
+    justify-content: center;
+    gap: 2px;
+  }
+
+  &__star {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 0.9rem;
+    line-height: 1;
+    color: var(--color-border);
+    cursor: pointer;
+    transition: color 0.15s, transform 0.1s;
+
+    &--filled { color: var(--color-accent); }
+    &:hover { color: var(--color-accent); transform: scale(1.2); }
+  }
+}

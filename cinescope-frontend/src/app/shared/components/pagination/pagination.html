@@ -1,0 +1,20 @@
+<nav class="pagination" aria-label="Pagination">
+  <button class="pagination__btn" [disabled]="currentPage() <= 1"
+          (click)="goTo(currentPage() - 1)" aria-label="Précédent">‹</button>
+
+  @for (page of pages(); track $index) {
+    @if (page === '...') {
+      <span class="pagination__ellipsis">…</span>
+    } @else {
+      <button class="pagination__btn"
+              [class.pagination__btn--active]="page === currentPage()"
+              (click)="goTo(page)"
+              [attr.aria-current]="page === currentPage() ? 'page' : null">
+        {{ page }}
+      </button>
+    }
+  }
+
+  <button class="pagination__btn" [disabled]="currentPage() >= totalPages()"
+          (click)="goTo(currentPage() + 1)" aria-label="Suivant">›</button>
+</nav>

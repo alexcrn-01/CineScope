@@ -1,0 +1,129 @@
+<div class="edit-profile">
+  <div class="edit-profile__body">
+
+    <!-- Left: Profile form -->
+    <div class="edit-profile__left">
+      <h2 class="edit-profile__section-title">Modifier le profil</h2>
+
+      <form class="edit-profile__form" [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+        <div class="edit-profile__field">
+          <label class="edit-profile__label" for="pseudo">Pseudo</label>
+          <input id="pseudo" class="edit-profile__input" type="text" formControlName="username" />
+        </div>
+
+        <div class="edit-profile__field">
+          <label class="edit-profile__label" for="email">Adresse mail</label>
+          <input id="email" class="edit-profile__input edit-profile__input--full" type="email" formControlName="email" />
+        </div>
+
+        @if (saveMsg()) {
+          <p class="edit-profile__msg">{{ saveMsg() }}</p>
+        }
+
+        <button class="edit-profile__save-btn" type="submit">Sauvegarder le profil</button>
+      </form>
+
+      <h2 class="edit-profile__section-title" style="margin-top: 32px;">Changer le mot de passe</h2>
+
+      <form class="edit-profile__form" [formGroup]="passwordForm" (ngSubmit)="changePassword()">
+        <div class="edit-profile__field">
+          <label class="edit-profile__label" for="current-pwd">Mot de passe actuel</label>
+          <input id="current-pwd" class="edit-profile__input" type="password" formControlName="current" />
+        </div>
+
+        <div class="edit-profile__field">
+          <label class="edit-profile__label" for="new-pwd">Nouveau mot de passe</label>
+          <input id="new-pwd" class="edit-profile__input" type="password" formControlName="newPwd" />
+        </div>
+
+        <div class="edit-profile__field">
+          <label class="edit-profile__label" for="confirm-pwd">Confirmer</label>
+          <input id="confirm-pwd" class="edit-profile__input" type="password" formControlName="confirm" />
+        </div>
+
+        @if (savePwdMsg()) {
+          <p class="edit-profile__msg">{{ savePwdMsg() }}</p>
+        }
+
+        <button class="edit-profile__save-btn" type="submit">Changer le mot de passe</button>
+      </form>
+    </div>
+
+    <!-- Right: Favorite movies -->
+    <div class="edit-profile__right">
+      <h2 class="edit-profile__section-title">Films favoris</h2>
+
+      <div class="edit-profile__favorites">
+        @for (movie of favoriteMovies(); track $index; let i = $index) {
+          <div class="edit-profile__fav-card"
+               [class.edit-profile__fav-card--empty]="!movie"
+               (click)="!movie && openPicker(i)">
+
+            @if (movie) {
+              <button class="edit-profile__fav-remove" (click)="$event.stopPropagation(); removeFavorite(i)" aria-label="Retirer">×</button>
+              @if (posterUrl(movie.posterPathMovie)) {
+                <img class="edit-profile__fav-poster"
+                     [src]="posterUrl(movie.posterPathMovie)"
+                     [alt]="movie.titleMovie" />
+              } @else {
+                <div class="edit-profile__fav-placeholder">{{ movie.titleMovie }}</div>
+              }
+            } @else {
+              <div class="edit-profile__fav-add">
+                <span class="edit-profile__fav-plus">+</span>
+                <span class="edit-profile__fav-add-label">Ajouter</span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Movie picker modal -->
+@if (pickerSlot() !== null) {
+  <div class="fav-picker-overlay" (click)="closePicker()">
+    <div class="fav-picker" (click)="$event.stopPropagation()">
+      <div class="fav-picker__header">
+        <h3 class="fav-picker__title">Choisir un film favori</h3>
+        <button class="fav-picker__close" (click)="closePicker()">×</button>
+      </div>
+
+      <input class="fav-picker__search"
+             type="text"
+             placeholder="Rechercher un film..."
+             [formControl]="searchCtrl"
+             autofocus />
+
+      <div class="fav-picker__results">
+        @if (searching()) {
+          <p class="fav-picker__hint">Recherche...</p>
+        } @else if (searchResults().length === 0 && searchCtrl.value && searchCtrl.value.length >= 2) {
+          <p class="fav-picker__hint">Aucun résultat.</p>
+        } @else if (!searchCtrl.value || searchCtrl.value.length < 2) {
+          <p class="fav-picker__hint">Tapez au moins 2 caractères.</p>
+        }
+
+        @for (movie of searchResults(); track movie.idMovie) {
+          <div class="fav-picker__item" (click)="pickMovie(movie)">
+            @if (movie.posterPathMovie) {
+              <img class="fav-picker__item-poster"
+                   [src]="tmdbImg + movie.posterPathMovie"
+                   [alt]="movie.titleMovie" />
+            } @else {
+              <div class="fav-picker__item-poster fav-picker__item-poster--empty"></div>
+            }
+            <div class="fav-picker__item-info">
+              <span class="fav-picker__item-title">{{ movie.titleMovie }}</span>
+              @if (movie.releaseDateMovie) {
+                <span class="fav-picker__item-year">{{ movie.releaseDateMovie | date:'yyyy' }}</span>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+}

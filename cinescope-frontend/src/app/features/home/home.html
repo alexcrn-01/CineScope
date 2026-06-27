@@ -1,0 +1,11 @@
+<main class="home">
+  @if (loadError()) {
+    <div class="home__error">
+      <span class="home__error-icon">⚠</span>
+      <p>Le service est temporairement indisponible. Veuillez réessayer dans quelques instants.</p>
+    </div>
+  } @else {
+    <app-movie-carousel title="Nouveaux films" [movies]="newestMovies()" />
+    <app-movie-carousel title="Films populaires" [movies]="popularMovies()" />
+  }
+</main>

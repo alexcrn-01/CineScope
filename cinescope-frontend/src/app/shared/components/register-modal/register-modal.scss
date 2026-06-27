@@ -1,0 +1,122 @@
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 32px;
+  width: 100%;
+  max-width: 420px;
+  position: relative;
+
+  &__close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: none;
+    border: none;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    border-radius: 50%;
+    transition: color 0.2s, background-color 0.2s;
+
+    &:hover {
+      color: var(--color-text);
+      background-color: var(--color-surface-alt);
+    }
+  }
+
+  &__title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--color-text);
+    margin: 0 0 24px 0;
+    text-align: center;
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__label {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+
+  &__input {
+    background-color: var(--color-surface-alt);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-btn);
+    color: var(--color-text);
+    font-size: 0.9rem;
+    padding: 8px 12px;
+    outline: none;
+    transition: border-color 0.2s;
+
+    &::placeholder { color: var(--color-text-muted); }
+    &:focus { border-color: var(--color-accent); }
+  }
+
+  &__checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    cursor: pointer;
+
+    input { cursor: pointer; accent-color: var(--color-accent); }
+  }
+
+  &__error {
+    font-size: 0.75rem;
+    color: #e74c3c;
+    margin: 0;
+
+    &--global {
+      text-align: center;
+    }
+  }
+
+  &__submit {
+    background-color: var(--color-accent);
+    color: #000;
+    border: none;
+    border-radius: var(--border-radius-btn);
+    padding: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    margin-top: 8px;
+
+    &:hover { background-color: var(--color-accent-dim); }
+  }
+
+  &__success {
+    text-align: center;
+    color: #2ecc71;
+    font-weight: 500;
+  }
+}

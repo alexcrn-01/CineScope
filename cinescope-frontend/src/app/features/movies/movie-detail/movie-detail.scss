@@ -1,0 +1,313 @@
+.movie-detail {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 32px 48px 48px;
+
+  &__loading {
+    text-align: center;
+    color: var(--color-text-muted);
+    padding: 60px 0;
+    font-size: 1.1rem;
+  }
+
+  &__section-title {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0 0 16px 0;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  /* Info block */
+  &__info {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 32px;
+    margin-bottom: 24px;
+    align-items: start;
+  }
+
+  &__poster {
+    width: 200px;
+    border-radius: 12px;
+    overflow: hidden;
+    background-color: var(--color-card);
+    aspect-ratio: 2/3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  }
+
+  &__poster-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    text-align: center;
+    padding: 8px;
+  }
+
+  &__meta { display: flex; flex-direction: column; gap: 12px; }
+
+  &__meta-top {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  &__title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  &__year, &__runtime {
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+  }
+
+  &__directors {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+  }
+
+  &__genres {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  &__genre-chip {
+    background-color: var(--color-surface-alt);
+    border: 1px solid var(--color-border);
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+  }
+
+  &__synopsis {
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  &__community {
+    display: flex;
+    gap: 16px;
+    font-size: 0.9rem;
+    color: var(--color-accent);
+  }
+
+  /* Interactions */
+  &__interactions {
+    background-color: var(--color-surface-alt);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  &__actions {
+    display: flex;
+    gap: 16px;
+  }
+
+  &__action-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    background: none;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-btn);
+    color: var(--color-text-muted);
+    cursor: pointer;
+    font-size: 0.75rem;
+    padding: 10px 16px;
+    transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+
+    mat-icon { font-size: 24px; width: 24px; height: 24px; line-height: 24px; }
+
+    &:hover { color: var(--color-accent); border-color: var(--color-accent); }
+    &--active { color: var(--color-accent); border-color: var(--color-accent); background-color: rgba(212, 175, 55, 0.1); }
+  }
+
+  &__rating-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &__rating-label {
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+  }
+
+  &__stars {
+    display: flex;
+    gap: 4px;
+  }
+
+  &__star {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--color-border);
+    cursor: pointer;
+    padding: 0;
+    transition: color 0.15s, transform 0.1s;
+
+    &--filled { color: var(--color-accent); }
+    &:hover { color: var(--color-accent); transform: scale(1.2); }
+  }
+
+  &__review-area {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__review-input {
+    width: 100%;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    color: var(--color-text);
+    font-size: 0.875rem;
+    font-family: inherit;
+    resize: vertical;
+    outline: none;
+    padding: 12px;
+    box-sizing: border-box;
+
+    &::placeholder { color: var(--color-text-muted); }
+    &:focus { border-color: var(--color-accent); }
+  }
+
+  &__submit-review {
+    align-self: flex-end;
+    background-color: var(--color-accent);
+    color: #000;
+    border: none;
+    border-radius: var(--border-radius-btn);
+    padding: 8px 20px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover { background-color: var(--color-accent-dim); }
+  }
+
+  &__action-msg {
+    font-size: 0.875rem;
+    color: var(--color-accent);
+    margin: 0;
+  }
+
+  /* Cast */
+  &__cast {
+    margin-bottom: 24px;
+  }
+
+  &__cast-list {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    padding: 4px 0;
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
+  }
+
+  &__cast-member {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    width: 72px;
+  }
+
+  &__cast-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    overflow: hidden;
+    background-color: var(--color-surface-alt);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    color: var(--color-text-muted);
+
+    img { width: 100%; height: 100%; object-fit: cover; }
+  }
+
+  &__cast-name {
+    font-size: 0.7rem;
+    color: var(--color-text-muted);
+    text-align: center;
+    line-height: 1.3;
+    word-break: break-word;
+  }
+
+  /* Reviews */
+  &__reviews {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+}
+
+.review-card {
+  background-color: var(--color-surface-alt);
+  border-radius: 8px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  &__user {
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  &__stars {
+    display: flex;
+    gap: 2px;
+    font-size: 0.9rem;
+    color: var(--color-border);
+
+    .filled { color: var(--color-accent); }
+  }
+
+  &__date {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    margin-left: auto;
+  }
+
+  &__text {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+    line-height: 1.5;
+    margin: 0;
+  }
+}

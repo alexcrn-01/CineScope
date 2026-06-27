@@ -1,0 +1,18 @@
+<a class="movie-card" [routerLink]="movie() ? ['/movies', movie()!.idMovie] : null">
+  @if (posterUrl) {
+    <img class="movie-card__poster"
+         [src]="posterUrl"
+         [alt]="movie()!.titleMovie" />
+  } @else {
+    <div class="movie-card__placeholder">
+      <span>{{ movie()?.titleMovie || 'Fiche de film' }}</span>
+    </div>
+  }
+
+  <div class="movie-card__info">
+    <p class="movie-card__title">{{ movie()?.titleMovie || 'Fiche de film' }}</p>
+    @if (movie()?.averageRatingMovie) {
+      <span class="movie-card__rating">★ {{ movie()!.averageRatingMovie | number:'1.1-1' }}</span>
+    }
+  </div>
+</a>

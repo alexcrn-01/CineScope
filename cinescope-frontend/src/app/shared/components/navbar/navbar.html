@@ -1,0 +1,78 @@
+<nav class="navbar">
+  <a class="navbar__logo" routerLink="/">CineScope</a>
+
+  <!-- État MFA : saisie du schéma (compact bar) -->
+  @if (showMfaForm()) {
+    <div class="navbar__login-form">
+      <span class="navbar__login-label">Dessinez votre schéma de déverrouillage</span>
+      @if (loginError()) {
+        <span class="navbar__login-error">{{ loginError() }}</span>
+      }
+      <button class="navbar__icon-btn" (click)="closeLogin()" aria-label="Fermer">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  }
+
+  <!-- État formulaire de connexion -->
+  @else if (showLoginForm()) {
+    <div class="navbar__login-form" [formGroup]="loginForm">
+      <span class="navbar__login-label">Connexion :</span>
+      <input class="navbar__login-input" type="email" placeholder="Email"
+             formControlName="email" (keyup.enter)="submitLogin()" />
+      <input class="navbar__login-input" type="password" placeholder="Mot de passe"
+             formControlName="password" (keyup.enter)="submitLogin()" />
+      <button class="navbar__btn navbar__btn--accent" (click)="submitLogin()">
+        Se connecter
+      </button>
+      @if (loginError()) {
+        <span class="navbar__login-error">{{ loginError() }}</span>
+      }
+      <button class="navbar__icon-btn" (click)="closeLogin()" aria-label="Fermer">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  }
+
+  <!-- État non connecté -->
+  @else if (!isLoggedIn) {
+    <div class="navbar__actions">
+      <a class="navbar__btn" routerLink="/movies" routerLinkActive="navbar__btn--active">Films</a>
+      <button class="navbar__btn navbar__btn--outline" (click)="openLogin()">Se connecter</button>
+      <button class="navbar__btn navbar__btn--accent" (click)="openRegister()">Créer un compte</button>
+    </div>
+  }
+
+  <!-- État connecté -->
+  @else {
+    <div class="navbar__actions">
+      <a class="navbar__btn" routerLink="/movies" routerLinkActive="navbar__btn--active">Films</a>
+      <a class="navbar__btn" routerLink="/profile" routerLinkActive="navbar__btn--active">
+        {{ currentUser?.usernameUser || 'Profil' }}
+      </a>
+      <a class="navbar__btn" routerLink="/settings" routerLinkActive="navbar__btn--active">Paramètres</a>
+      <button class="navbar__icon-btn" (click)="logout()" aria-label="Déconnexion">
+        <mat-icon>logout</mat-icon>
+      </button>
+    </div>
+  }
+</nav>
+
+<!-- Overlay pattern lock -->
+@if (showMfaForm()) {
+  <div class="pattern-overlay" (click)="closeLogin()">
+    <div class="pattern-modal" (click)="$event.stopPropagation()">
+      <p class="pattern-modal__title">Schéma de connexion</p>
+      <app-pattern-lock
+        [showError]="patternError()"
+        (patternComplete)="submitPattern($event)">
+      </app-pattern-lock>
+      <p class="pattern-modal__hint">Reliez au moins 4 points</p>
+      <button class="pattern-modal__close" (click)="closeLogin()">Annuler</button>
+    </div>
+  </div>
+}
+
+@if (showRegisterModal()) {
+  <app-register-modal (close)="showRegisterModal.set(false)" />
+}

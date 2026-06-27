@@ -1,0 +1,19 @@
+.home {
+  padding: 32px 48px;
+  max-width: 1400px;
+  margin: 0 auto;
+
+  &__error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 64px 24px;
+    text-align: center;
+    color: #e0a050;
+  }
+
+  &__error-icon {
+    font-size: 2.5rem;
+  }
+}

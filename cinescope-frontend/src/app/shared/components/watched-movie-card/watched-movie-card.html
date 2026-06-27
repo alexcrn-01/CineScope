@@ -1,0 +1,14 @@
+<div class="watched-card">
+  <app-movie-card [movie]="asMovieSummary" />
+
+  <div class="watched-card__stars" role="group" aria-label="Note">
+    @for (star of stars; track star) {
+      <button class="watched-card__star"
+              [class.watched-card__star--filled]="star <= (entry()?.ratingUserMovieWatched ?? userRating())"
+              (click)="rate(star)"
+              [attr.aria-label]="star + ' étoile' + (star > 1 ? 's' : '')">
+        ★
+      </button>
+    }
+  </div>
+</div>
